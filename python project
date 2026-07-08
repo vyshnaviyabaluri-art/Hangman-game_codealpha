@@ -1,0 +1,166 @@
+# Movie Collection & Ticket Booking Manager
+movies = {}
+
+def add_movie():
+    mid=int(input("Movie ID: "))
+    if mid in movies:
+        print("ID already exists"); return
+    movies[mid]={
+        "Name":input("Name: "),
+        "Year":int(input("Year: ")),
+        "Genre":input("Genre: "),
+        "Language":input("Language: "),
+        "Duration":input("Duration: "),
+        "Rating":float(input("Rating: ")),
+        "Total Seats":int(input("Total Seats: ")),
+        "Booked Seats":0,
+        "Ticket Price":float(input("Ticket Price: "))
+    }
+    print("Movie added.")
+
+def view_movies():
+    if not movies:
+        print("No movies."); return
+    for mid,m in movies.items():
+        print("-"*40)
+        print("ID:",mid)
+        for k,v in m.items():
+            print(f"{k}: {v}")
+        print("Available Seats:",m["Total Seats"]-m["Booked Seats"])
+
+def search_movie():
+    mid=int(input("Movie ID: "))
+    print(movies.get(mid,"Movie not found"))
+
+def update_movie():
+    mid=int(input("Movie ID: "))
+    if mid not in movies:
+        print("Movie not found"); return
+    m=movies[mid]
+    for key in ["Name","Year","Genre","Language","Duration","Rating","Total Seats","Ticket Price"]:
+        val=input(f"{key} ({m[key]}): ")
+        if val!="":
+            if key in ["Year","Total Seats"]:
+                m[key]=int(val)
+            elif key in ["Rating","Ticket Price"]:
+                m[key]=float(val)
+            else:
+                m[key]=val
+    print("Updated.")
+
+def delete_movie():
+    mid=int(input("Movie ID: "))
+    if mid in movies:
+        del movies[mid]; print("Deleted")
+    else: print("Not found")
+
+def book_ticket():
+    mid=int(input("Movie ID: "))
+    if mid not in movies: print("Not found"); return
+    n=int(input("Seats: "))
+    m=movies[mid]
+    avail=m["Total Seats"]-m["Booked Seats"]
+    if n>avail: print("Not enough seats"); return
+    m["Booked Seats"]+=n
+    print("Amount:",n*m["Ticket Price"])
+
+def cancel_ticket():
+    mid=int(input("Movie ID: "))
+    if mid not in movies: return
+    n=int(input("Cancel seats: "))
+    if n>movies[mid]["Booked Seats"]:
+        print("Invalid"); return
+    movies[mid]["Booked Seats"]-=n
+    print("Cancelled")
+
+def available():
+    mid=int(input("Movie ID: "))
+    if mid in movies:
+        m=movies[mid]
+        print("Available:",m["Total Seats"]-m["Booked Seats"])
+
+def collection():
+    print("Total Collection:",sum(m["Booked Seats"]*m["Ticket Price"] for m in movies.values()))
+
+def highest():
+    if movies:
+        k=max(movies,key=lambda x:movies[x]["Rating"]); print(k,movies[k])
+
+def lowest():
+    if movies:
+        k=min(movies,key=lambda x:movies[x]["Rating"]); print(k,movies[k])
+
+def most_booked():
+    if movies:
+        k=max(movies,key=lambda x:movies[x]["Booked Seats"]); print(k,movies[k])
+
+def search_genre():
+    g=input("Genre: ").lower()
+    for i,m in movies.items():
+        if m["Genre"].lower()==g: print(i,m)
+
+def search_language():
+    l=input("Language: ").lower()
+    for i,m in movies.items():
+        if m["Language"].lower()==l: print(i,m)
+
+def stats():
+    ts=sum(m["Total Seats"] for m in movies.values())
+    bs=sum(m["Booked Seats"] for m in movies.values())
+    print("Movies:",len(movies),"Total Seats:",ts,"Booked:",bs,"Available:",ts-bs)
+
+def sort_rating():
+    for _,m in sorted(movies.items(),key=lambda x:x[1]["Rating"],reverse=True):
+        print(m["Name"],m["Rating"])
+
+def sort_year():
+    for _,m in sorted(movies.items(),key=lambda x:x[1]["Year"]):
+        print(m["Name"],m["Year"])
+
+def reset():
+    for m in movies.values(): m["Booked Seats"]=0
+    print("Bookings reset")
+
+while True:
+    print("""
+1 Add Movie
+2 View Movies
+3 Search Movie
+4 Update Movie
+5 Delete Movie
+6 Book Tickets
+7 Cancel Tickets
+8 Available Seats
+9 Total Collection
+10 Highest Rated
+11 Lowest Rated
+12 Most Booked
+13 Search Genre
+14 Search Language
+15 Sort Rating
+16 Sort Year
+17 Statistics
+18 Reset Bookings
+19 Exit
+""")
+    ch=input("Choice: ")
+    if ch=="1": add_movie()
+    elif ch=="2": view_movies()
+    elif ch=="3": search_movie()
+    elif ch=="4": update_movie()
+    elif ch=="5": delete_movie()
+    elif ch=="6": book_ticket()
+    elif ch=="7": cancel_ticket()
+    elif ch=="8": available()
+    elif ch=="9": collection()
+    elif ch=="10": highest()
+    elif ch=="11": lowest()
+    elif ch=="12": most_booked()
+    elif ch=="13": search_genre()
+    elif ch=="14": search_language()
+    elif ch=="15": sort_rating()
+    elif ch=="16": sort_year()
+    elif ch=="17": stats()
+    elif ch=="18": reset()
+    elif ch=="19": break
+    else: print("Invalid choice")
